@@ -12,6 +12,15 @@ let score = 0;
 let etat = "jeu"; // "jeu", "perdu" ou "gagne"
 let titres = [];
 
+// ---------- Clavier : on retient les touches enfoncées
+const touches = {};
+document.addEventListener("keydown", (e) => {
+  touches[e.key] = true;
+});
+document.addEventListener("keyup", (e) => {
+  touches[e.key] = false;
+});
+
 function dessiner() {
   ctx.fillStyle = "#18181B";
   ctx.fillRect(0, 0, LARGEUR, HAUTEUR);
@@ -24,6 +33,10 @@ function dessiner() {
 }
 
 function mettreAJour(dt) {
+  if (touches.ArrowLeft) raquette.x -= raquette.vitesse * dt;
+  if (touches.ArrowRight) raquette.x += raquette.vitesse * dt;
+  raquette.x = Math.max(0, Math.min(LARGEUR - raquette.largeur, raquette.x));
+
   balle.x += balle.vx * dt;
   balle.y += balle.vy * dt;
 
@@ -44,20 +57,6 @@ function mettreAJour(dt) {
   if (balle.y - balle.rayon > HAUTEUR) etat = "perdu";
 }
 
-// Murs gauche, droite et haut
-if (balle.x - balle.rayon < 0) {
-  balle.x = balle.rayon;
-  balle.vx = Math.abs(balle.vx);
-}
-if (balle.x + balle.rayon > LARGEUR) {
-  balle.x = LARGEUR - balle.rayon;
-  balle.vx = -Math.abs(balle.vx);
-}
-if (balle.y - balle.rayon < 0) {
-  balle.y = balle.rayon;
-  balle.vy = Math.abs(balle.vy);
-}
-
 // Pas de mur en bas : la balle est perdue
 if (balle.y - balle.rayon > HAUTEUR) etat = "perdu";
 
@@ -68,15 +67,6 @@ function boucle(maintenant) {
   if (etat === "jeu") mettreAJour(dt);
 
   dessiner();
-
-  // ---------- Clavier : on retient les touches enfoncées
-  const touches = {};
-  document.addEventListener("keydown", (e) => {
-    touches[e.key] = true;
-  });
-  document.addEventListener("keyup", (e) => {
-    touches[e.key] = false;
-  });
 
   requestAnimationFrame(boucle);
 }
